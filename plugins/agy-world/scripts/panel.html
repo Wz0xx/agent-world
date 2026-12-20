@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent World · QQ 控制台</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    font-size: 13px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    background: var(--color-background-primary, transparent);
+    color: var(--color-text-primary, CanvasText);
+    line-height: 1.45;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .tabs {
+    display: inline-flex;
+    border: 1px solid var(--color-border-primary, #8884);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--color-background-secondary, #8881);
+  }
+  .tabs button {
+    border: 0;
+    background: transparent;
+    color: var(--color-text-secondary, inherit);
+    padding: 6px 11px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 500;
+  }
+  .tabs button.active {
+    background: var(--color-background-primary, #fff2);
+    color: var(--color-text-primary, inherit);
+    box-shadow: inset 0 0 0 1px var(--color-border-primary, #8884);
+  }
+  .actions-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    border: 1px solid var(--color-border-primary, #8884);
+  }
+  .badge.on { color: var(--color-text-success, #1a7f37); border-color: var(--color-border-success, #1a7f3766); }
+  .badge.off { color: var(--color-text-secondary, #888); }
+  .card {
+    border: 1px solid var(--color-border-primary, #8884);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: var(--color-background-secondary, #8881);
+  }
+  .card h2 {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .kv {
+    display: grid;
+    grid-template-columns: 82px 1fr;
+    gap: 4px 8px;
+    font-size: 12px;
+  }
+  .kv .k { color: var(--color-text-secondary, #888); }
+  .kv .v { word-break: break-all; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  button.btn, select, input {
+    font: inherit;
+    color: inherit;
+    border: 1px solid var(--color-border-primary, #8885);
+    border-radius: 7px;
+    background: var(--color-background-primary, transparent);
+    padding: 6px 10px;
+  }
+  button.btn { cursor: pointer; }
+  button.btn:hover { filter: brightness(1.08); }
+  button.btn.primary {
+    background: var(--color-background-info, #2563eb22);
+    border-color: var(--color-border-info, #2563eb88);
+    font-weight: 600;
+  }
+  button.btn.danger {
+    background: var(--color-background-danger, #dc262622);
+    border-color: var(--color-border-danger, #dc262688);
+  }
+  button.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .alert {
+    margin-top: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    font-size: 12px;
+    background: var(--color-background-warning, #d9770622);
+    border: 1px solid var(--color-border-warning, #d9770666);
+    color: var(--color-text-warning, inherit);
+  }
+  .form-grid {
+    display: grid;
+    gap: 8px;
+  }
+  label.field {
+    display: grid;
+    gap: 3px;
+    font-size: 12px;
+  }
+  label.field span { color: var(--color-text-secondary, #888); }
+  .row2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .token-row {
+    display: flex;
+    gap: 6px;
+  }
+  .token-row input { flex: 1; min-width: 0; }
+  .logs {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 11px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 150px;
+    overflow-y: auto;
+    padding: 7px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border-primary, #8883);
+    background: var(--color-background-primary, #0002);
+  }
+  .toast {
+    font-size: 12px;
+    min-height: 18px;
+    margin-top: 6px;
+    color: var(--color-text-secondary, #888);
+  }
+  .cmds {
+    font-size: 11.5px;
+    color: var(--color-text-secondary, #888);
+    line-height: 1.55;
+  }
+  .cmds code {
+    font-family: ui-monospace, Consolas, monospace;
+    color: var(--color-text-primary, inherit);
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="tabs" role="tablist">
+      <button id="tab-agy" type="button">🐱 AGY World</button>
+      <button id="tab-codex" type="button">⚡ Codex World</button>
+    </div>
+    <div class="actions-top">
+      <span id="statusBadge" class="badge off">未连接</span>
+      <button id="refreshBtn" class="btn" type="button">刷新</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span id="panelTitle">运行状态</span>
+    </h2>
+    <div class="kv">
+      <div class="k">CLI 版本</div><div class="v" id="binInfo">-</div>
+      <div class="k">家会话 ID</div><div class="v" id="sessionInfo">-</div>
+      <div class="k">工作目录</div><div class="v" id="cwdInfo">-</div>
+      <div class="k">当前模式</div><div class="v" id="modeInfo">-</div>
+      <div class="k">记忆归档</div><div class="v" id="memoryInfo">-</div>
+    </div>
+    <div id="issuesBox" class="alert" hidden></div>
+    <div class="btn-row">
+      <button id="startBtn" class="btn primary" type="button">▶ 启动 QQ 桥</button>
+      <button id="stopBtn" class="btn danger" type="button">■ 停止 QQ 桥</button>
+      <button id="resetBtn" class="btn" type="button">新建会话 (/new)</button>
+    </div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+  </div>
+
+  <div id="relayCard" class="card" hidden>
+    <h2>
+      <span>🏠 桌面端主对话直连</span>
+      <span id="relayBadge" class="badge off">未绑定</span>
+    </h2>
+    <div id="relayAuxControls" hidden>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;">
+        <input id="relayToggle" type="checkbox" checked>
+        <span>直连当前主对话（收到 QQ 私聊直接投递到本对话）</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;margin-top:6px;">
+        <input id="privacyToggle" type="checkbox">
+        <span>🔒 私密模式（收发正文藏入本地文件与 qq_reply，主对话只留简短暗号）</span>
+      </label>
+      <div style="font-size:11.5px;color:var(--color-text-secondary,#888);margin-top:6px;">
+        保持本面板开启时，QQ 消息会直接进当前桌面端主对话；关闭面板或桌面端后自动切回 agy.exe 后台兜底。
+      </div>
+    </div>
+    <div id="relayGlobalHint" style="font-size:12px;color:var(--color-text-secondary,#888);" hidden>
+      当前为左侧全局视图；要直连某条桌面端主对话，请在目标对话右侧辅助栏「+」菜单中打开 🐱 AGY World。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>配置 (config.local.json)</h2>
+    <form id="cfgForm" class="form-grid">
+      <div class="row2">
+        <label class="field">
+          <span>主人 QQ (ownerQQ)</span>
+          <input id="fOwnerQQ" placeholder="仅主人私聊生效">
+        </label>
+        <label class="field">
+          <span>Bot QQ 号 (备注)</span>
+          <input id="fBotQQ" placeholder="可选">
+        </label>
+      </div>
+      <label class="field">
+        <span>SnowLuma WebSocket 地址</span>
+        <input id="fWsUrl" placeholder="ws://127.0.0.1:3004">
+      </label>
+      <label class="field">
+        <span>SnowLuma 配置文件路径 (可选，留空上面时自动读取)</span>
+        <input id="fSnowlumaPath" placeholder="/path/to/onebot_config.json">
+      </label>
+      <label class="field">
+        <span>Access Token</span>
+        <div class="token-row">
+          <input id="fToken" type="password" autocomplete="off" placeholder="输入新 token；留空保持不变">
+          <button id="clearTokenBtn" class="btn" type="button">清空</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>默认工作目录 (defaultCwd)</span>
+        <input id="fCwd">
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span>默认模式</span>
+          <select id="fMode"></select>
+        </label>
+        <label class="field">
+          <span>默认模型</span>
+          <input id="fModel" placeholder="留空走默认">
+        </label>
+      </div>
+      <label id="effortWrap" class="field" hidden>
+        <span>推理深度 (Codex effort)</span>
+        <select id="fEffort">
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+        </select>
+      </label>
+      <div class="btn-row">
+        <button id="saveBtn" class="btn primary" type="submit">💾 保存配置</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>最近日志</h2>
+    <div id="logsBox" class="logs">（暂无日志）</div>
+  </div>
+
+  <div class="card">
+    <h2>QQ 快捷指令</h2>
+    <div class="cmds">
+      <code>/help</code> 帮助 · <code>/status</code> 查看状态 · <code>/new</code> 新建会话 · <code>/resume &lt;id&gt;</code> 绑定会话 ·
+      <code>/stop</code> 中断任务 · <code>/cd &lt;目录&gt;</code> 切目录 · <code>/mode &lt;模式&gt;</code> 切权限 ·
+      <code>/model &lt;模型&gt;</code> 切模型 · <code>/send &lt;路径&gt;</code> 发文件 · <code>/privacy &lt;on|off&gt;</code> 私密模式 ·
+      <code>/recall &lt;词&gt;</code> 查记忆 · <code>/diary</code> 日记
+    </div>
+  </div>
+
+<script>
+const DEFAULT_AGENT = /*__DEFAULT_AGENT__*/'agy';
+let activeAgent = DEFAULT_AGENT === 'codex' ? 'codex' : 'agy';
+let latestState = null;
+let formDirty = false;
+let serial = 0;
+let canSendMessage = false;
+let desktopDirectEnabled = true;
+let takenOverByOther = false;
+const clientId = 'pane-' + Math.random().toString(36).slice(2, 10);
+const pending = new Map();
+
+const byId = (id) => document.getElementById(id);
+
+function applyTheme(ctx) {
+  if (!ctx) return;
+  if (ctx.theme === 'dark' || ctx.theme === 'light') {
+    document.documentElement.style.colorScheme = ctx.theme;
+  }
+  const vars = ctx.styles && ctx.styles.variables;
+  if (vars && typeof vars === 'object') {
+    for (const [k, v] of Object.entries(vars)) {
+      if (typeof v === 'string') document.documentElement.style.setProperty(k, v);
+    }
+  }
+}
+
+function request(method, params) {
+  const id = ++serial;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      reject(new Error('请求超时'));
+    }, 15000);
+    pending.set(id, { resolve, reject, timer });
+    parent.postMessage({ jsonrpc: '2.0', id, method, params }, '*');
+  });
+}
+
+window.addEventListener('message', (event) => {
+  if (event.source !== parent) return;
+  const msg = event.data;
+  if (!msg || msg.jsonrpc !== '2.0') return;
+  if (msg.method === 'ui/notifications/host-context-changed') {
+    applyTheme(msg.params);
+    return;
+  }
+  if (msg.method === 'ui/notifications/tool-result' && msg.params?.structuredContent?.agents) {
+    latestState = msg.params.structuredContent;
+    if (latestState.defaultAgent === 'agy' || latestState.defaultAgent === 'codex') {
+      activeAgent = latestState.defaultAgent;
+    }
+    render(true);
+    return;
+  }
+  const wait = pending.get(msg.id);
+  if (!wait) return;
+  clearTimeout(wait.timer);
+  pending.delete(msg.id);
+  if (msg.error) wait.reject(new Error(msg.error.message || 'RPC error'));
+  else wait.resolve(msg.result);
+});
+
+async function callTool(name, args = {}) {
+  const res = await request('tools/call', { name, arguments: args });
+  if (res.isError) throw new Error(res.content?.[0]?.text || '调用失败');
+  return res.structuredContent;
+}
+
+function setToast(msg) {
+  byId('toast').textContent = msg;
+}
+
+function populateModeOptions(agent) {
+  const sel = byId('fMode');
+  const opts = agent === 'agy'
+    ? [['full', 'full (免确认全开)'], ['auto', 'auto'], ['accept-edits', 'accept-edits'], ['plan', 'plan (只读规划)']]
+    : [['workspace-write', 'workspace-write'], ['read-only', 'read-only (只读)'], ['danger-full-access', 'danger-full-access (全开)']];
+  sel.replaceChildren(...opts.map(([v, label]) => new Option(label, v)));
+}
+
+function render(syncForm = false) {
+  if (!latestState) return;
+  byId('tab-agy').classList.toggle('active', activeAgent === 'agy');
+  byId('tab-codex').classList.toggle('active', activeAgent === 'codex');
+
+  const a = latestState.agents[activeAgent];
+  byId('panelTitle').textContent = activeAgent === 'agy' ? '🐱 AGY World (AGY)' : '⚡ Codex World (GPT)';
+  const badge = byId('statusBadge');
+  badge.className = `badge ${a.running ? 'on' : 'off'}`;
+  badge.textContent = a.running ? `运行中 (PID ${a.pid})` : '未启动';
+
+  byId('binInfo').textContent = a.binaryPath ? `${a.binaryVersion || '已找到'} (${a.binaryPath})` : '未找到可执行文件';
+  byId('sessionInfo').textContent = a.session?.sessionId || '(尚未建立，首条 QQ 消息自动创建)';
+  byId('cwdInfo').textContent = a.session?.cwd || a.defaultCwd;
+  byId('modeInfo').textContent = `${a.session?.mode || a.mode} | model=${a.session?.model || a.model || '(默认)'}`;
+  const ms = a.memoryStats;
+  byId('memoryInfo').textContent = ms
+    ? `${ms.messageCount} 条对话 · ${ms.roomFileCount} 篇笔记 · ${ms.diaryCount} 篇日记`
+    : '-';
+
+  const issuesBox = byId('issuesBox');
+  if (a.issues && a.issues.length > 0) {
+    issuesBox.hidden = false;
+    issuesBox.textContent = '待补全：' + a.issues.join('；');
+  } else {
+    issuesBox.hidden = true;
+  }
+
+  byId('startBtn').disabled = a.running || (a.issues && a.issues.length > 0);
+  byId('stopBtn').disabled = !a.running;
+  byId('logsBox').textContent = a.logs && a.logs.length > 0 ? a.logs.join('\n') : '（暂无日志）';
+
+  const relayCard = byId('relayCard');
+  if (activeAgent === 'agy') {
+    relayCard.hidden = false;
+    const relayBadge = byId('relayBadge');
+    if (canSendMessage) {
+      byId('relayAuxControls').hidden = false;
+      byId('relayGlobalHint').hidden = true;
+      byId('relayToggle').checked = desktopDirectEnabled;
+      byId('privacyToggle').checked = Boolean(a.privacyMode);
+      relayBadge.className = `badge ${desktopDirectEnabled ? 'on' : 'off'}`;
+      relayBadge.textContent = desktopDirectEnabled
+        ? '已绑定当前主对话（独占）'
+        : (takenOverByOther ? '已被其他会话接管（待机）' : '已关闭（走 CLI 兜底）');
+    } else {
+      byId('relayAuxControls').hidden = true;
+      byId('relayGlobalHint').hidden = false;
+      relayBadge.className = `badge ${a.desktopDirectActive ? 'on' : 'off'}`;
+      relayBadge.textContent = a.desktopDirectActive ? '已有对话辅助栏直连中' : '全局视图（未直连）';
+    }
+  } else {
+    relayCard.hidden = true;
+  }
+
+  if (syncForm && !formDirty) {
+    populateModeOptions(activeAgent);
+    byId('fOwnerQQ').value = latestState.ownerQQ || '';
+    byId('fBotQQ').value = a.qq || '';
+    byId('fWsUrl').value = a.wsUrl || '';
+    byId('fSnowlumaPath').value = a.snowlumaConfigPath || '';
+    byId('fToken').value = '';
+    byId('fToken').placeholder = a.hasAccessToken ? '已设置（留空保持不变）' : '未设置（输入新 token）';
+    byId('fCwd').value = a.defaultCwd || '';
+    byId('fMode').value = a.mode;
+    byId('fModel').value = a.model || '';
+    byId('effortWrap').hidden = activeAgent !== 'codex';
+    if (activeAgent === 'codex') {
+      byId('fEffort').value = a.effort || 'high';
+    }
+  }
+}
+
+async function refresh(syncForm = false) {
+  latestState = await callTool('ui_get_state');
+  render(syncForm);
+}
+
+byId('tab-agy').onclick = () => { activeAgent = 'agy'; formDirty = false; render(true); setToast(''); };
+byId('tab-codex').onclick = () => { activeAgent = 'codex'; formDirty = false; render(true); setToast(''); };
+byId('refreshBtn').onclick = () => refresh(true).then(() => setToast('已刷新')).catch(e => setToast(e.message));
+byId('cfgForm').addEventListener('input', () => { formDirty = true; });
+
+byId('startBtn').onclick = async () => {
+  try {
+    setToast('正在启动...');
+    latestState = await callTool('ui_start_bridge', { agent: activeAgent });
+    render(false);
+    setToast('已启动后台桥接进程');
+  } catch (e) { setToast(e.message); }
+};
+
+byId('stopBtn').onclick = async () => {
+  try {
+    setToast('正在停止...');
+    latestState = await callTool('ui_stop_bridge', { agent: activeAgent });
+    render(false);
+    setToast('已停止桥接进程');
+  } catch (e) { setToast(e.message); }
+};
+
+byId('resetBtn').onclick = async () => {
+  try {
+    latestState = await callTool('ui_reset_session', { agent: activeAgent });
+    render(false);
+    setToast('已重置家会话 ID');
+  } catch (e) { setToast(e.message); }
+};
+
+byId('clearTokenBtn').onclick = async () => {
+  try {
+    latestState = await callTool('ui_save_config', { agent: activeAgent, patch: { clearAccessToken: true } });
+    formDirty = false;
+    render(true);
+    setToast('已清空该 Agent 的 Access Token');
+  } catch (e) { setToast(e.message); }
+};
+
+byId('cfgForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const patch = {
+      qq: byId('fBotQQ').value,
+      wsUrl: byId('fWsUrl').value,
+      snowlumaConfigPath: byId('fSnowlumaPath').value,
+      defaultCwd: byId('fCwd').value,
+      mode: byId('fMode').value,
+      model: byId('fModel').value,
+      ...(byId('fToken').value.trim() ? { accessToken: byId('fToken').value.trim() } : {}),
+      ...(activeAgent === 'codex' ? { effort: byId('fEffort').value } : {}),
+    };
+    latestState = await callTool('ui_save_config', {
+      ownerQQ: byId('fOwnerQQ').value,
+      agent: activeAgent,
+      patch,
+    });
+    formDirty = false;
+    render(true);
+    setToast('配置已保存到 config.local.json');
+  } catch (err) {
+    setToast(err.message);
+  }
+};
+
+async function pollDesktopRelay(takeover = false) {
+  if (!canSendMessage) return;
+  try {
+    const res = await callTool('ui_relay_poll', {
+      agent: 'agy',
+      clientId,
+      enabled: desktopDirectEnabled,
+      claim: true,
+      takeover,
+    });
+    if (desktopDirectEnabled && res && res.isOwner === false) {
+      desktopDirectEnabled = false;
+      takenOverByOther = true;
+      render(false);
+      setToast('当前直连已被其他会话接管，本面板已切入待机');
+      return;
+    }
+    if (res && res.isOwner === true) {
+      takenOverByOther = false;
+    }
+    if (res && Array.isArray(res.items) && res.items.length > 0) {
+      for (const item of res.items) {
+        await request('ui/message', {
+          role: 'user',
+          content: [{ type: 'text', text: item.prompt }],
+        });
+      }
+      setToast(`已投递 ${res.items.length} 条 QQ 消息到当前主对话`);
+    }
+  } catch {
+    // ignore transient poll error
+  }
+}
+
+byId('relayToggle').onchange = () => {
+  desktopDirectEnabled = byId('relayToggle').checked;
+  if (desktopDirectEnabled) takenOverByOther = false;
+  render(false);
+  void pollDesktopRelay(desktopDirectEnabled);
+};
+
+byId('privacyToggle').onchange = async () => {
+  const next = byId('privacyToggle').checked;
+  try {
+    latestState = await callTool('ui_set_privacy', { agent: 'agy', enabled: next });
+    render(false);
+    setToast(next ? '🔒 已开启私密模式' : '🔓 已关闭私密模式');
+  } catch (err) {
+    byId('privacyToggle').checked = !next;
+    setToast(err.message);
+  }
+};
+
+(async () => {
+  try {
+    const init = await request('ui/initialize', {
+      appInfo: { name: 'agent-world', version: '0.1.0' },
+      appCapabilities: {},
+      protocolVersion: '2026-01-26',
+    });
+    canSendMessage = Boolean(init?.hostCapabilities?.message);
+    applyTheme(init?.hostContext);
+    parent.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized', params: {} }, '*');
+    await refresh(true);
+    await pollDesktopRelay(true);
+    setInterval(() => {
+      if (canSendMessage) void pollDesktopRelay(false);
+    }, 1500);
+    setInterval(() => {
+      if (!document.hidden) refresh(false).catch(() => {});
+    }, 3000);
+  } catch (err) {
+    setToast('初始化失败: ' + err.message);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "agy-world",
+  "displayName": "AGY & Codex World",
+  "description": "在侧边栏同时管理 🐱 AGY World 与 ⚡ Codex World 两个独立 QQ 世界入口：查看家会话状态、配置 OneBot v11（SnowLuma / NapCat / Lagrange）接入、启停桥接进程与实时日志。",
+  "version": "0.1.0",
+  "suggestedPrompts": [
+    "打开 🐱 AGY World 侧边栏控制台",
+    "打开 ⚡ Codex World 侧边栏控制台",
+    "检查 agy-world 与 codex-world 的 QQ 桥配置和运行状态"
+  ]
+}

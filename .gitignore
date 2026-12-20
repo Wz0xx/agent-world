@@ -1,0 +1,9 @@
+config.local.json
+*.local.json
+state/
+cache/
+logs/
+*.log
+node_modules/
+worlds/
+HANDOFF.md

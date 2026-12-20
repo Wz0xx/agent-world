@@ -1,0 +1,17 @@
+{
+  "name": "agent-world",
+  "version": "0.1.0",
+  "description": "Shared OneBot v11 QQ bridge and persistent session runner for agy-world (AGY) and codex-world (Codex).",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "start:agy": "node src/index.ts --only agy",
+    "start:codex": "node src/index.ts --only codex",
+    "check": "node src/index.ts --check",
+    "test": "node --test tests/*.test.ts"
+  }
+}

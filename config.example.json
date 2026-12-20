@@ -1,0 +1,82 @@
+{
+  "ownerQQ": "",
+  "batchQuietMs": 1500,
+  "batchMaxMs": 15000,
+  "splitPauseMs": 600,
+  "slowWarnMs": 60000,
+  "maxIncomingChars": 4000,
+  "maxOutboundChunkChars": 1500,
+  "agents": {
+    "agy": {
+      "enabled": true,
+      "name": "AGY",
+      "qq": "",
+      "wsUrl": "ws://127.0.0.1:3004",
+      "accessToken": "",
+      "snowlumaConfigPath": "",
+      "defaultCwd": "",
+      "mode": "auto",
+      "model": "",
+      "agyBin": "",
+      "timeoutMs": 1800000,
+      "allowGroups": false
+    },
+    "codex": {
+      "enabled": true,
+      "name": "Codex",
+      "qq": "",
+      "wsUrl": "ws://127.0.0.1:3005",
+      "accessToken": "",
+      "snowlumaConfigPath": "",
+      "defaultCwd": "",
+      "sandbox": "workspace-write",
+      "model": "gpt-6.3-astra",
+      "effort": "high",
+      "codexBin": "",
+      "timeoutMs": 1800000,
+      "idleTimeoutMs": 0,
+      "allowGroups": false
+    }
+  },
+  "meeting": {
+    "enabled": false,
+    "groupId": "",
+    "maxFollowUpsPerOwnerTurn": 2,
+    "maxRounds": 6,
+    "maxTotalCallsPerMeeting": 18,
+    "blindDraftTimeoutMs": 180000,
+    "memberTurnTimeoutMs": 180000,
+    "members": {
+      "agy": {
+        "qq": "",
+        "name": "AGY",
+        "aliases": ["agy", "gemini"]
+      },
+      "codex": {
+        "qq": "",
+        "name": "Codex",
+        "aliases": ["codex", "gpt"]
+      },
+      "dsh": {
+        "enabled": true,
+        "qq": "",
+        "name": "DSH",
+        "draftDir": "",
+        "aliases": ["dsh", "deepseek"]
+      }
+    },
+    "freeChat": {
+      "enabledByDefault": false,
+      "maxSpeechesPerTopic": 6,
+      "maxSpeechesPerMember": 2,
+      "maxCallsPerTopic": 8,
+      "globalMaxCallsPer10Min": 20,
+      "topicTimeoutMs": 300000,
+      "minIntervalMs": 3000,
+      "maxIntervalMs": 6000,
+      "dshWaitTimeoutMs": 30000,
+      "maxConsecutivePasses": 2,
+      "contextWindowSize": 10
+    }
+  }
+}
